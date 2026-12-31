@@ -4,7 +4,7 @@
 (()=>{const q=s=>document.querySelector(s),say=t=>q('p').textContent=t,hex=h=>Uint8Array.from(h.match(/../g),x=>parseInt(x,16));
 const get=async u=>{for(let i=0;;i++)try{const r=await fetch(u);if(!r.ok)throw Error(r.status);return await r.arrayBuffer()}catch(e){if(i>2)throw e;await new Promise(r=>setTimeout(r,800*(i+1)))}};
 q('form').onsubmit=async e=>{e.preventDefault();const b=q('button'),bar=q('progress');b.disabled=true;say('확인하고 있어요.');
- try{const enc=await get('m?'+Date.now()),raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(q('#p').value.normalize('NFC').trim()),'PBKDF2',false,['deriveKey']),key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:hex('476292836d7091c1429f44b9e6095fdd'),iterations:600000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['decrypt']);
+ try{const enc=await get('m?'+Date.now()),raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(q('#p').value.normalize('NFC').trim()),'PBKDF2',false,['deriveKey']),key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:hex('90161aa355510272a035766ac1b6754d'),iterations:600000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['decrypt']);
   const open=a=>crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},key,a.slice(12));let m;try{m=JSON.parse(new TextDecoder().decode(await open(enc)))}catch{say('비밀번호가 달라요. 다시 입력해 주세요.');b.disabled=false;q('#p').select();return}
   const L=Object.entries(m.files),tot=L.reduce((a,x)=>a+x[1][2],0),F={};let done=0,n=0;bar.hidden=false;
   const work=async()=>{while(n<L.length){const [k,[id,type,size]]=L[n++];F[k]=URL.createObjectURL(new Blob([await open(await get('d/'+id))],{type}));done+=size;bar.value=done/tot*100;say('사진을 꺼내고 있어요. '+Math.round(done/tot*100)+'%')}};
